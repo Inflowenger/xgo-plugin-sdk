@@ -1,0 +1,7 @@
+.env*
+xgo_autogen.go
+plugins/
+go.work
+go.work.sum
+*.exe
+*.test

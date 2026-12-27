@@ -1,0 +1,33 @@
+// XGo plugin: event-style handlers over sdkv1 (via xgosdk).
+import (
+	"log"
+
+	"github.com/Inflowenger/go-plugin-sdk/sdkv1"
+	"github.com/Inflowenger/xgo/xgosdk"
+)
+
+p, err := xgosdk.New(sdkv1.WithDotEnv(".env.inflow"))
+if err != nil {
+	log.Fatal(err)
+}
+
+p.intro sdkv1.PluginIntro{
+	Name:    "ECHO.XGO",
+	Author:  "inflow Dev. Team",
+	Version: "v0.0.1",
+}
+
+p.onAction "echo", job => {
+	job.progress 20, sdkv1.Frame{Title: "echo", Content: "ok"}
+	job.done {"ok": true, "from": "xgo"}
+}
+
+p.onAction "ping", job => {
+	job.done {"pong": true}
+}
+
+err = p.start()
+if err != nil {
+	log.Fatal(err)
+}
+select {}

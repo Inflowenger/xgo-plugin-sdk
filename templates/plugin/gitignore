@@ -1,0 +1,6 @@
+.env*
+.env.inflow
+xgo_autogen.go
+*.exe
+*.test
+/vendor/

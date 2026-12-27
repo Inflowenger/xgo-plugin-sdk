@@ -1,0 +1,33 @@
+// Inflowenger XGo plugin — edit actions below, then: xgo run .
+import (
+	"log"
+
+	"github.com/Inflowenger/go-plugin-sdk/sdkv1"
+	"github.com/Inflowenger/xgo/xgosdk"
+)
+
+p, err := xgosdk.New(sdkv1.WithDotEnv(".env.inflow"))
+if err != nil {
+	log.Fatal(err)
+}
+
+p.intro sdkv1.PluginIntro{
+	Name:    "{{PLUGIN_NAME}}",
+	Author:  "{{AUTHOR}}",
+	Version: "v0.0.1",
+}
+
+p.onAction "hello", job => {
+	job.done {"ok": true, "from": "xgo", "plugin": "{{PLUGIN_NAME}}"}
+}
+
+// Prefer title + description when the action shows on the canvas:
+// p.onActionWithMeta "hello", "Hello", "Say hello", job => {
+//     job.done {"ok": true}
+// }
+
+err = p.start()
+if err != nil {
+	log.Fatal(err)
+}
+select {}
