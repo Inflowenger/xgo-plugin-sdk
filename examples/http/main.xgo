@@ -1,0 +1,123 @@
+// XGo port of the Go SDK HTTP.CALL sample — outbound HTTP + formkit form.
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"time"
+
+	"github.com/Inflowenger/go-plugin-sdk/formkit"
+	"github.com/Inflowenger/go-plugin-sdk/sdkv1"
+	"github.com/Inflowenger/xgo/xgosdk"
+)
+
+p, err := xgosdk.New(sdkv1.WithDotEnv(".env.inflow"), sdkv1.WithTimeout(15))
+if err != nil {
+	log.Fatal(err)
+}
+
+p.intro sdkv1.PluginIntro{
+	Name:    "HTTP.CALL.XGO",
+	Author:  "inflow Dev. Team",
+	Version: "v0.0.1",
+}
+
+headersSchema := map[string]any{
+	"type":                 "object",
+	"additionalProperties": map[string]any{"type": "string"},
+}
+bodySchema := map[string]any{
+	"type":                 "object",
+	"additionalProperties": true,
+}
+
+form := formkit.New("HTTP Call").
+	Describe("Perform an outbound HTTP request").
+	Add(
+		formkit.Text("url", "URL").Required().Format("uri").
+			Describe("Absolute URL to call"),
+		formkit.Enum("method", "Method", "GET", "POST", "PUT", "PATCH", "DELETE").
+			Default("GET").Required(),
+		formkit.Custom("headers", "Headers", headersSchema).
+			Describe("Optional request headers"),
+		formkit.Custom("body", "Body", bodySchema).
+			Describe("JSON body for POST/PUT/PATCH"),
+	).Build()
+
+p.onActionWithFormIcon "http.call", "HTTP Call", "Perform an outbound HTTP request", "mdi-web", form, job => {
+	recvMsg, err := sdkv1.CastRequestTo[struct {
+		Url     string            `json:"url"`
+		Method  string            `json:"method"`
+		Headers map[string]string `json:"headers"`
+		Body    map[string]any    `json:"body"`
+	}](job.Req.Data)
+	if err != nil {
+		job.doneWithError err.Error()
+		return
+	}
+
+	if prevJobId, ok := recvMsg.Registry["jobId"]; ok {
+		fmt.Printf("previous run %s done at %v\n",
+			prevJobId, time.Unix(int64(recvMsg.Registry["doneAt"].(float64)), 0))
+	}
+
+	job.progress 10, sdkv1.Frame{Title: "init", Content: "request accepted"}
+	job.progress 20, sdkv1.Frame{Title: "calling", Content: recvMsg.Body.Url}
+
+	bodyByte, err := json.Marshal(recvMsg.Body.Body)
+	if err != nil {
+		job.doneWithError err.Error()
+		return
+	}
+
+	httpreq, err := http.NewRequest(recvMsg.Body.Method, recvMsg.Body.Url, bytes.NewReader(bodyByte))
+	if err != nil {
+		job.doneWithError err.Error()
+		return
+	}
+	httpreq.Header.Add("Content-type", "application/json")
+	for k, v := range recvMsg.Body.Headers {
+		httpreq.Header.Add(k, v)
+	}
+
+	resp, err := (&http.Client{}).Do(httpreq)
+	if err != nil {
+		job.doneWithError err.Error()
+		return
+	}
+	defer resp.Body.Close()
+
+	resBody, err := io.ReadAll(resp.Body)
+	if err != nil {
+		job.doneWithError err.Error()
+		return
+	}
+
+	doneBody := map[string]any{}
+	if err := json.Unmarshal(resBody, &doneBody); err != nil {
+		doneBody["rawBody"] = string(resBody)
+	}
+	doneBody["statusCode"] = resp.StatusCode
+
+	job.progress 80, sdkv1.Frame{Title: "almost done"}
+	job.done doneBody
+}
+
+p.onActionWithMeta "fn", "Context demo", "Read/write flow context", job => {
+	if d, ok := job.CmdGetCurrentScope().([]byte); ok {
+		fmt.Println("GetCurrent", string(d))
+	}
+	if d, ok := job.CmdGetScope("$.OPA").([]byte); ok {
+		fmt.Println("Scope :", string(d))
+	}
+	job.CmdSetOnPath(`$["docappendix"]`, map[string]any{"itemXterm": []uint64{1, 3, 42, 2300}})
+	job.done map[string]any{"action": "done finally...."}
+}
+
+err = p.start()
+if err != nil {
+	log.Fatal(err)
+}
+select {}

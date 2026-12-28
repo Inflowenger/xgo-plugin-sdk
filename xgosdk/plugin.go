@@ -47,3 +47,45 @@ func (p *Plugin) OnActionWithMeta(method, title, description string, fn func(sdk
 		RequestHandler: fn,
 	})
 }
+
+// OnActionWithForm registers an action that serves a canvas form
+// (inflow.v1.<PLUGIN_ID>.<method>.@form), same as sdkv1.Action.Form.
+//
+//	form := formkit.New("HTTP Call").Add(...).Build()
+//	p.onActionWithForm "http.call", "HTTP Call", "Outbound request", form, job => { ... }
+func (p *Plugin) OnActionWithForm(method, title, description string, form sdkv1.FormBuilder, fn func(sdkv1.Job)) {
+	p.AddAction(sdkv1.Action{
+		Method:         method,
+		Title:          title,
+		Description:    description,
+		Form:           form,
+		RequestHandler: fn,
+	})
+}
+
+// OnActionWithFormIcon is OnActionWithForm plus an mdi icon for the palette.
+//
+//	p.onActionWithFormIcon "http.call", "HTTP Call", "Outbound request", "mdi-web", form, job => { ... }
+func (p *Plugin) OnActionWithFormIcon(method, title, description, icon string, form sdkv1.FormBuilder, fn func(sdkv1.Job)) {
+	p.AddAction(sdkv1.Action{
+		Method:         method,
+		Title:          title,
+		Description:    description,
+		Icon:           sdkv1.Icon{Icon: icon},
+		Form:           form,
+		RequestHandler: fn,
+	})
+}
+
+// OnSettings registers the onboarding / settings form + submit handler
+// (sdkv1.RequiredParams).
+//
+//	p.onSettings form, req => {
+//	    sdkv1.Response{Data: {"ok": true}}
+//	}
+func (p *Plugin) OnSettings(form sdkv1.FormBuilder, submit func(sdkv1.Request) sdkv1.Response) {
+	p.RequiredParams(&sdkv1.Settings{
+		FormBuilder:   form,
+		SubmitHandler: submit,
+	})
+}
