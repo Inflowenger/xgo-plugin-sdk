@@ -10,7 +10,7 @@ import (
 
 	"github.com/Inflowenger/go-plugin-sdk/formkit"
 	"github.com/Inflowenger/go-plugin-sdk/sdkv1"
-	"github.com/Inflowenger/xgo/xgosdk"
+	"github.com/inflowenger/xgo-plugin-sdk/xgosdk"
 )
 
 p, err := xgosdk.New(sdkv1.WithDotEnv(".env.inflow"), sdkv1.WithTimeout(15))

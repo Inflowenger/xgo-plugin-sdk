@@ -86,20 +86,20 @@ package main
 
 import (
 	_ "github.com/Inflowenger/go-plugin-sdk/sdkv1"
-	_ "github.com/Inflowenger/xgo/xgosdk"
+	_ "github.com/inflowenger/xgo-plugin-sdk/xgosdk"
 )
 "@ | Set-Content -Path "deps.go" -Encoding utf8
 
         Add-Content -Path "go.mod" -Value @"
 
-require github.com/Inflowenger/xgo v0.0.0
+require github.com/inflowenger/xgo-plugin-sdk v0.0.0
 
-replace github.com/Inflowenger/xgo => $($Root -replace '\\','/')
+replace github.com/inflowenger/xgo-plugin-sdk => $($Root -replace '\\','/')
 "@
 
         & go get github.com/Inflowenger/go-plugin-sdk@latest
         & go get github.com/Inflowenger/go-plugin-sdk/sdkv1@latest
-        & go get github.com/Inflowenger/xgo@v0.0.0
+        & go get github.com/inflowenger/xgo-plugin-sdk@v0.0.0
     }
     finally {
         Pop-Location

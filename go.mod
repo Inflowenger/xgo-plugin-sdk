@@ -1,4 +1,4 @@
-module github.com/Inflowenger/xgo
+module github.com/inflowenger/xgo-plugin-sdk
 
 go 1.27
 

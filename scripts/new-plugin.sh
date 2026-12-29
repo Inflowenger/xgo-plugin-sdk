@@ -98,20 +98,20 @@ package main
 
 import (
 	_ "github.com/Inflowenger/go-plugin-sdk/sdkv1"
-	_ "github.com/Inflowenger/xgo/xgosdk"
+	_ "github.com/inflowenger/xgo-plugin-sdk/xgosdk"
 )
 EOF
 
     cat >>go.mod <<EOF
 
-require github.com/Inflowenger/xgo v0.0.0
+require github.com/inflowenger/xgo-plugin-sdk v0.0.0
 
-replace github.com/Inflowenger/xgo => $ROOT
+replace github.com/inflowenger/xgo-plugin-sdk => $ROOT
 EOF
 
     go get github.com/Inflowenger/go-plugin-sdk@latest
     go get github.com/Inflowenger/go-plugin-sdk/sdkv1@latest
-    go get github.com/Inflowenger/xgo@v0.0.0
+    go get github.com/inflowenger/xgo-plugin-sdk@v0.0.0
   )
 
   # XGo refuses replace targets outside the workspace — join via go.work.

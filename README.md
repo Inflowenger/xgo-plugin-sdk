@@ -113,7 +113,7 @@ Copy `.env.inflow` into the example directory (or the cwd you run from) first.
 import (
     "log"
     "github.com/Inflowenger/go-plugin-sdk/sdkv1"
-    "github.com/Inflowenger/xgo/xgosdk"
+    "github.com/inflowenger/xgo-plugin-sdk/xgosdk"
 )
 
 p, err := xgosdk.New(sdkv1.WithDotEnv(".env.inflow"))

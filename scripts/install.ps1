@@ -6,7 +6,7 @@
 .EXAMPLE
   .\scripts\install.ps1
   .\scripts\install.ps1 -Force -Yes
-  irm https://raw.githubusercontent.com/Inflowenger/xgo/main/scripts/install.ps1 | iex
+  irm https://raw.githubusercontent.com/Inflowenger/xgo-plugin-sdk/main/scripts/install.ps1 | iex
 
 .NOTES
   Env: GO_VERSION (default 1.27.5), XGO_VERSION (default 1.8.0)
