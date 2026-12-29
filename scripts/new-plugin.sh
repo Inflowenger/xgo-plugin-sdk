@@ -91,27 +91,19 @@ if [[ "$STANDALONE" -eq 1 ]]; then
   log "standalone module: $MODULE"
   (
     cd "$OUT"
-    go mod init "$MODULE" >/dev/null
+    cat >go.mod <<EOF
+module $MODULE
 
-    cat >deps.go <<'EOF'
-package main
+go 1.27
 
-import (
-	_ "github.com/Inflowenger/go-plugin-sdk/sdkv1"
-	_ "github.com/inflowenger/xgo-plugin-sdk/xgosdk"
+require (
+	github.com/Inflowenger/go-plugin-sdk v0.2.9
+	github.com/inflowenger/xgo-plugin-sdk v0.0.0
 )
-EOF
-
-    cat >>go.mod <<EOF
-
-require github.com/inflowenger/xgo-plugin-sdk v0.0.0
 
 replace github.com/inflowenger/xgo-plugin-sdk => $ROOT
 EOF
-
-    go get github.com/Inflowenger/go-plugin-sdk@latest
-    go get github.com/Inflowenger/go-plugin-sdk/sdkv1@latest
-    go get github.com/inflowenger/xgo-plugin-sdk@v0.0.0
+    go get github.com/Inflowenger/go-plugin-sdk@v0.2.9 github.com/inflowenger/xgo-plugin-sdk@v0.0.0
   )
 
   # XGo refuses replace targets outside the workspace — join via go.work.

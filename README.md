@@ -45,21 +45,33 @@ by default via `GO_VERSION` / `XGO_VERSION`).
 
 ### 2. Scaffold a plugin
 
+**Inside this repo** (inherits the parent module — like `examples/echo`):
+
 ```bash
 ./scripts/new-plugin.sh my-plugin
 # Windows: .\scripts\new-plugin.ps1 my-plugin
 ```
 
-Creates `plugins/my-plugin/` with `main.xgo` + `.env.inflow` inside this repo’s
-module (same pattern as `examples/echo`).
+Creates `plugins/my-plugin/` with `main.xgo` + `.env.inflow`.
 
 Optional:
 
 ```bash
 ./scripts/new-plugin.sh my-plugin --author "you"
-# own go.mod + go.work (for shipping a separate module later):
+# own go.mod + go.work (local SDK replace, still under this checkout):
 ./scripts/new-plugin.sh my-plugin --standalone --module github.com/you/my-plugin
 ```
+
+**Anywhere else** (own directory, published module on the proxy — no `go.work`):
+
+Use [FloMorphic `ipd`](https://github.com/FloMorphic/plugin-dev-cli):
+
+```bash
+ipd init --sdk xgo --name my-plugin --action echo -y
+cd my-plugin && ipd run
+```
+
+That writes `go.mod` / `go.sum` pinning `github.com/inflowenger/xgo-plugin-sdk` and only `main.xgo` — do not add a second Go package in the plugin dir or `xgo run` fails.
 
 ### 3. Provision + run
 

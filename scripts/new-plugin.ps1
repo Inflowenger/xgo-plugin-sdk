@@ -79,27 +79,21 @@ if ($Standalone) {
     Write-Step "standalone module: $Module"
     Push-Location $OutDir
     try {
-        & go mod init $Module | Out-Null
-
+        $rootMod = $Root -replace '\\', '/'
         @"
-package main
+module $Module
 
-import (
-	_ "github.com/Inflowenger/go-plugin-sdk/sdkv1"
-	_ "github.com/inflowenger/xgo-plugin-sdk/xgosdk"
+go 1.27
+
+require (
+	github.com/Inflowenger/go-plugin-sdk v0.2.9
+	github.com/inflowenger/xgo-plugin-sdk v0.0.0
 )
-"@ | Set-Content -Path "deps.go" -Encoding utf8
 
-        Add-Content -Path "go.mod" -Value @"
+replace github.com/inflowenger/xgo-plugin-sdk => $rootMod
+"@ | Set-Content -Path "go.mod" -Encoding utf8
 
-require github.com/inflowenger/xgo-plugin-sdk v0.0.0
-
-replace github.com/inflowenger/xgo-plugin-sdk => $($Root -replace '\\','/')
-"@
-
-        & go get github.com/Inflowenger/go-plugin-sdk@latest
-        & go get github.com/Inflowenger/go-plugin-sdk/sdkv1@latest
-        & go get github.com/inflowenger/xgo-plugin-sdk@v0.0.0
+        & go get github.com/Inflowenger/go-plugin-sdk@v0.2.9 github.com/inflowenger/xgo-plugin-sdk@v0.0.0
     }
     finally {
         Pop-Location
